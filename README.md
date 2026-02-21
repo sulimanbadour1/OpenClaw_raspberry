@@ -18,7 +18,7 @@ If this is your first time:
 ## Quick Install
 
 ```bash
-git clone https://github.com/sulimanbadour1/open_claw_raspberry.git
+git clone https://github.com/sulimanbadour1/OpenClaw_raspberry.git
 cd open_claw_raspberry
 cp .env.example .env
 nano .env
@@ -28,16 +28,11 @@ chmod +x scripts/*.sh
 
 ## What You Get
 
-- Bootstrap and setup automation
-: `scripts/setup_pi_openclaw.sh`, `scripts/bootstrap_full.sh`
-- Runtime/service management
-: `scripts/stack.sh`, `scripts/healthcheck.sh`
-- Environment and secret handling
-: `scripts/configure_env.sh`, `.env.example`, `SECURITY.md`
-- Performance and thermal tools
-: `scripts/benchmark_openclaw.py`, `scripts/pi_telemetry.sh`, `scripts/optimize_openclaw.sh`
-- Optional diagnostics UIs
-: `openclaw_model_monitor.py`, `check_openclaw_pi5.py`
+- Bootstrap and setup automation: `scripts/setup_pi_openclaw.sh`, `scripts/bootstrap_full.sh`
+- Runtime/service management: `scripts/stack.sh`, `scripts/healthcheck.sh`
+- Environment and secret handling: `scripts/configure_env.sh`, `.env.example`, `SECURITY.md`
+- Performance and thermal tools: `scripts/benchmark_openclaw.py`, `scripts/pi_telemetry.sh`, `scripts/optimize_openclaw.sh`
+- Optional diagnostics UIs: `openclaw_model_monitor.py`, `check_openclaw_pi5.py`
 
 ## Command Shortcuts
 
@@ -74,6 +69,4 @@ make tune-show
 ## License
 
 MIT (`LICENSE`).
-
-# open_claw_raspberry.
 # OpenClaw_raspberry
