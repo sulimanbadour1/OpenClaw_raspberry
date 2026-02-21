@@ -1,6 +1,33 @@
 SHELL := /bin/bash
 
-.PHONY: bootstrap setup configure status start stop restart health models monitor pi-check benchmark tune-show tune-apply tune-revert telemetry
+.PHONY: help bootstrap setup configure status start stop restart health models monitor pi-check benchmark tune-show tune-apply tune-revert telemetry
+
+help:
+	@echo "open_claw_raspberry - command shortcuts"
+	@echo ""
+	@echo "Bootstrap and setup:"
+	@echo "  make bootstrap      # full setup flow using .env"
+	@echo "  make setup          # install/bootstrap host dependencies"
+	@echo "  make configure      # apply .env into runtime env"
+	@echo ""
+	@echo "Runtime operations:"
+	@echo "  make status         # service status"
+	@echo "  make start          # start services"
+	@echo "  make stop           # stop services"
+	@echo "  make restart        # restart services"
+	@echo "  make health         # consolidated health checks"
+	@echo ""
+	@echo "Models, metrics, tuning:"
+	@echo "  make models         # local model catalog list"
+	@echo "  make benchmark      # run performance benchmark"
+	@echo "  make telemetry      # live Pi telemetry"
+	@echo "  make tune-show      # show tuning profile state"
+	@echo "  make tune-apply     # apply recommended tuning"
+	@echo "  make tune-revert    # revert tuning profile"
+	@echo ""
+	@echo "Tools:"
+	@echo "  make monitor        # GUI dashboard"
+	@echo "  make pi-check       # hardware diagnostics"
 
 bootstrap:
 	./scripts/bootstrap_full.sh --env-file .env

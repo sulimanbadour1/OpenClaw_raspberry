@@ -1,5 +1,14 @@
 # Install On Raspberry Pi
 
+This guide is for users who want a reproducible, explicit setup process.
+
+## Prerequisites
+
+- Raspberry Pi with Raspberry Pi OS
+- User with `sudo` access
+- Terminal access (local or SSH)
+- At least one provider API key or a local-only Ollama plan
+
 ## 1) Clone
 
 ```bash
@@ -63,3 +72,9 @@ python3 scripts/benchmark_openclaw.py --iterations 3
 ./scripts/optimize_openclaw.sh show
 ./scripts/pi_telemetry.sh --once
 ```
+
+## After Install
+
+- Runtime configuration: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/CONFIGURATION.md`
+- Daily operations: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md`
+- Performance work: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/BENCHMARKING.md`

@@ -1,67 +1,76 @@
-# open_claw_raspberry
+# OpenClaw on Raspberry Pi
 
-Production-oriented OpenClaw toolkit for Raspberry Pi 5:
-- automated bootstrap scripts
-- secure env/service configuration
-- health checks and service control
-- local model management
-- dashboard + hardware diagnostics
+Guidance-first starter repository for running OpenClaw on Raspberry Pi.
 
-## Repo Layout
+This repo is designed to be a practical entry point for:
+- first-time OpenClaw users on Pi
+- people migrating from ad-hoc shell commands to repeatable scripts
+- anyone wanting baseline performance/thermal observability
 
-- `scripts/setup_pi_openclaw.sh`: install/prepare host dependencies and runtime folders
-- `scripts/bootstrap_full.sh`: one-command setup + env apply + restart + health check
-- `scripts/configure_env.sh`: load API keys from `.env` into shell + systemd user override
-- `scripts/stack.sh`: start/stop/restart/status/logs for Ollama + OpenClaw gateway
-- `scripts/healthcheck.sh`: consolidated operational checks
-- `scripts/local_models.sh`: list/pull curated local LLM profiles
-- `scripts/install_workspace_templates.sh`: install sanitized OpenClaw workspace starter files
-- `scripts/benchmark_openclaw.py`: performance benchmark runner (OpenClaw + Ollama)
-- `scripts/optimize_openclaw.sh`: apply/revert Ollama performance profile
-- `scripts/pi_telemetry.sh`: live Pi telemetry (temp/load/throttle/clock/memory)
-- `templates/`: secure examples for env and workspace content
-- `docs/`: full install + operations documentation
-- `openclaw_model_monitor.py`: Tkinter monitor dashboard
-- `check_openclaw_pi5.py`: Pi hardware diagnostic script
+## Start Here
 
-## Quick Start (Pi)
+1. Read `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/START_HERE.md`
+2. Follow `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/QUICKSTART.md`
+3. Use `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md` for day-2 operations
+
+## What This Repo Provides
+
+- Install/bootstrap scripts for Pi runtime setup
+- Secure environment configuration workflow
+- Service lifecycle controls (`start/stop/restart/status/logs`)
+- Health checks and diagnostics
+- Local model tooling and model catalog
+- Benchmarking + thermal telemetry + tuning helpers
+- Optional Tkinter dashboard for model/provider status
+
+## Fast Path
 
 ```bash
 git clone <your-repo-url> open_claw_raspberry
 cd open_claw_raspberry
-
 cp .env.example .env
-# edit .env with real values
-
-./scripts/setup_pi_openclaw.sh
-./scripts/configure_env.sh --env-file .env
-./scripts/stack.sh restart
-./scripts/healthcheck.sh
+nano .env
+chmod +x scripts/*.sh
+./scripts/bootstrap_full.sh --env-file .env
 ```
 
-## Dashboards and Checks
+## Useful Commands
 
 ```bash
-python3 openclaw_model_monitor.py
-python3 check_openclaw_pi5.py
-python3 check_openclaw_pi5.py --active-servo-test --servo-pin 18
-./scripts/pi_telemetry.sh --interval 2
+make help
+make health
+make benchmark
+make telemetry
+make tune-show
 ```
 
-## Documentation
+## Project Components
 
-- `docs/INSTALL_PI.md`
-- `docs/QUICKSTART.md`
-- `docs/OPERATIONS.md`
-- `docs/CONFIGURATION.md`
-- `docs/LOCAL_LLM_CATALOG.md`
-- `docs/BENCHMARKING.md`
-- `docs/PERFORMANCE_TUNING.md`
-- `docs/PI_OPENCLAW_GENERAL.md`
-- `SECURITY.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/setup_pi_openclaw.sh`: host dependency/bootstrap setup
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/bootstrap_full.sh`: end-to-end setup flow
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/configure_env.sh`: apply local `.env` to shell + service
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/stack.sh`: service control for OpenClaw + Ollama
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/healthcheck.sh`: consolidated status checks
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/benchmark_openclaw.py`: latency and throughput benchmarking
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/pi_telemetry.sh`: live temp/load/throttle monitoring
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/openclaw_model_monitor.py`: optional GUI dashboard
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/check_openclaw_pi5.py`: hardware diagnostic checks
+
+## Documentation Map
+
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/START_HERE.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/QUICKSTART.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/INSTALL_PI.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/CONFIGURATION.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/LOCAL_LLM_CATALOG.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/BENCHMARKING.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/PERFORMANCE_TUNING.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/PI_OPENCLAW_GENERAL.md`
+- `/Users/mpmp/Desktop/Projects/open_claw_pi/SECURITY.md`
 
 ## Security
 
-- Never commit real API keys or tokens.
-- Keep secrets in `.env` and systemd overrides only.
-- Run pre-push checks from `SECURITY.md`.
+- Never commit real secrets.
+- Keep runtime keys in local `.env` and service overrides.
+- Run checks in `/Users/mpmp/Desktop/Projects/open_claw_pi/SECURITY.md` before pushing.
