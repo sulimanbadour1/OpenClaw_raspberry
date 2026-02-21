@@ -16,6 +16,7 @@ Run:
 ```bash
 git status
 rg -n "(sk-[A-Za-z0-9]|API_KEY\\s*=|Bearer\\s+[A-Za-z0-9_-]{20,})" .
+make security-check
 ```
 
 Then confirm no real key values are present in tracked files.

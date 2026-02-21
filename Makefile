@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help bootstrap setup configure status start stop restart health models monitor pi-check benchmark tune-show tune-apply tune-revert telemetry
+.PHONY: help check repo-health security-check bootstrap setup configure status start stop restart health models monitor pi-check benchmark tune-show tune-apply tune-revert telemetry
 
 help:
 	@echo "open_claw_raspberry - command shortcuts"
@@ -16,6 +16,9 @@ help:
 	@echo "  make stop           # stop services"
 	@echo "  make restart        # restart services"
 	@echo "  make health         # consolidated health checks"
+	@echo "  make check          # run health + security checks"
+	@echo "  make repo-health    # repository health checks"
+	@echo "  make security-check # repository security checks"
 	@echo ""
 	@echo "Models, metrics, tuning:"
 	@echo "  make models         # local model catalog list"
@@ -28,6 +31,14 @@ help:
 	@echo "Tools:"
 	@echo "  make monitor        # GUI dashboard"
 	@echo "  make pi-check       # hardware diagnostics"
+
+check: repo-health security-check
+
+repo-health:
+	./scripts/repo_health_check.sh
+
+security-check:
+	./scripts/security_check.sh
 
 bootstrap:
 	./scripts/bootstrap_full.sh --env-file .env

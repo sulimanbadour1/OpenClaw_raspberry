@@ -35,8 +35,12 @@ openclaw agent --session-id smoke --message "reply with ok"
 - Tuning: `docs/PERFORMANCE_TUNING.md`
 - Local models: `docs/LOCAL_LLM_CATALOG.md`
 
-## 6) Security
+## 6) If Something Breaks
+
+- `docs/TROUBLESHOOTING.md`
+- `docs/FAQ.md`
+
+## 7) Security
 
 Before sharing or pushing changes:
 - `SECURITY.md`
-

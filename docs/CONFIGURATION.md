@@ -6,6 +6,11 @@ Supported keys:
 - any variable matching `*_API_KEY`
 - example: `PROVIDER_A_API_KEY`
 
+Optional helper variable:
+- `OPENCLAW_PROVIDER_KEY_MAP`
+- format example: `google:PROVIDER_A_API_KEY,openrouter:PROVIDER_B_API_KEY`
+- used by the monitor when provider-to-key naming is non-obvious
+
 Use `.env` as source of truth locally, then apply:
 
 ```bash

@@ -42,6 +42,7 @@ make health
 make benchmark
 make telemetry
 make tune-show
+make check
 ```
 
 ## Docs Map
@@ -65,6 +66,16 @@ make tune-show
 - Never commit real secrets.
 - Keep runtime keys in local `.env` and service overrides.
 - Follow `SECURITY.md` checks before pushing.
+
+## Automated Checks
+
+- Local:
+  - `make repo-health`
+  - `make security-check`
+  - `make check`
+- CI:
+  - `.github/workflows/validate.yml`
+  - `.github/workflows/health-security.yml` (includes scheduled daily run)
 
 ## License
 

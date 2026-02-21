@@ -48,6 +48,7 @@ if [[ ! -f "${ENV_FILE}" ]]; then
 fi
 
 declare -A KV
+SORTED_KEYS=()
 
 while IFS= read -r raw; do
   line="${raw#"${raw%%[![:space:]]*}"}"
@@ -79,13 +80,15 @@ if [[ "${FOUND}" -eq 0 ]]; then
   exit 1
 fi
 
+mapfile -t SORTED_KEYS < <(printf '%s\n' "${!KV[@]}" | sort)
+
 OVERRIDE_DIR="${HOME}/.config/systemd/user/openclaw-gateway.service.d"
 OVERRIDE_FILE="${OVERRIDE_DIR}/env.conf"
 ensure_dir "${OVERRIDE_DIR}"
 
 {
   echo "[Service]"
-  for key in "${!KV[@]}"; do
+  for key in "${SORTED_KEYS[@]}"; do
     val="${KV[${key}]}"
     [[ -z "${val}" ]] && continue
     escaped="${val//\\/\\\\}"
@@ -114,7 +117,7 @@ if [[ "${WRITE_BASHRC}" -eq 1 ]]; then
   {
     [[ -s "${TMP}" ]] && cat "${TMP}"
     echo "${BEGIN_MARKER}"
-    for key in "${!KV[@]}"; do
+    for key in "${SORTED_KEYS[@]}"; do
       val="${KV[${key}]}"
       [[ -z "${val}" ]] && continue
       printf 'export %s=%q\n' "${key}" "${val}"

@@ -12,7 +12,7 @@ This guide is for users who want a reproducible, explicit setup process.
 ## 1) Clone
 
 ```bash
-git clone <your-repo-url> open_claw_raspberry
+git clone https://github.com/sulimanbadour1/open_claw_raspberry.git
 cd open_claw_raspberry
 ```
 
@@ -78,3 +78,4 @@ python3 scripts/benchmark_openclaw.py --iterations 3
 - Runtime configuration: `docs/CONFIGURATION.md`
 - Daily operations: `docs/OPERATIONS.md`
 - Performance work: `docs/BENCHMARKING.md`
+- Troubleshooting and FAQ: `docs/TROUBLESHOOTING.md`, `docs/FAQ.md`

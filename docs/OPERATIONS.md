@@ -7,6 +7,7 @@ Use this file as the day-2 reference after setup is complete.
 ```bash
 ./scripts/stack.sh status
 ./scripts/healthcheck.sh
+make check
 ```
 
 ## Service Control
