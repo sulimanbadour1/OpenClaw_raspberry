@@ -16,6 +16,9 @@ Production-oriented OpenClaw toolkit for Raspberry Pi 5:
 - `scripts/healthcheck.sh`: consolidated operational checks
 - `scripts/local_models.sh`: list/pull curated local LLM profiles
 - `scripts/install_workspace_templates.sh`: install sanitized OpenClaw workspace starter files
+- `scripts/benchmark_openclaw.py`: performance benchmark runner (OpenClaw + Ollama)
+- `scripts/optimize_openclaw.sh`: apply/revert Ollama performance profile
+- `scripts/pi_telemetry.sh`: live Pi telemetry (temp/load/throttle/clock/memory)
 - `templates/`: secure examples for env and workspace content
 - `docs/`: full install + operations documentation
 - `openclaw_model_monitor.py`: Tkinter monitor dashboard
@@ -42,6 +45,7 @@ cp .env.example .env
 python3 openclaw_model_monitor.py
 python3 check_openclaw_pi5.py
 python3 check_openclaw_pi5.py --active-servo-test --servo-pin 18
+./scripts/pi_telemetry.sh --interval 2
 ```
 
 ## Documentation
@@ -51,6 +55,8 @@ python3 check_openclaw_pi5.py --active-servo-test --servo-pin 18
 - `docs/OPERATIONS.md`
 - `docs/CONFIGURATION.md`
 - `docs/LOCAL_LLM_CATALOG.md`
+- `docs/BENCHMARKING.md`
+- `docs/PERFORMANCE_TUNING.md`
 - `docs/PI_OPENCLAW_GENERAL.md`
 - `SECURITY.md`
 
