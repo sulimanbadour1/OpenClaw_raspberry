@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Logs and temp
+*.log
+*.tmp
+*.bak
+
+# Local env/secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.token
+*secrets*.json
+*credentials*.json
+auth-profiles.json
+env.conf
+
+# IDE
+.vscode/
+.idea/

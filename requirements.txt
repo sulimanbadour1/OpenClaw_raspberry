@@ -1,0 +1,5 @@
+# The dashboard itself uses only Python standard library modules.
+# Optional packages below improve/enable hardware diagnostic checks.
+
+pigpio>=1.78
+smbus2>=0.4.3
