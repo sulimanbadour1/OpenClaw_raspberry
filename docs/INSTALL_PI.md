@@ -1,0 +1,63 @@
+# Install On Raspberry Pi
+
+## 1) Clone
+
+```bash
+git clone <your-repo-url> open_claw_raspberry
+cd open_claw_raspberry
+```
+
+## 2) Add keys
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Set only the keys you actually use.
+
+## 3) Bootstrap host
+
+```bash
+chmod +x scripts/*.sh
+./scripts/setup_pi_openclaw.sh
+```
+
+Optional flags:
+
+```bash
+./scripts/setup_pi_openclaw.sh --skip-apt
+./scripts/setup_pi_openclaw.sh --try-install-openclaw
+```
+
+## 4) Configure gateway env
+
+```bash
+./scripts/configure_env.sh --env-file .env --restart-gateway
+```
+
+This writes:
+- `~/.config/systemd/user/openclaw-gateway.service.d/env.conf`
+- a managed export block in `~/.bashrc` (unless `--no-bashrc`)
+
+## 5) Start services
+
+```bash
+./scripts/stack.sh restart
+./scripts/healthcheck.sh
+```
+
+## 6) Validate models and agent
+
+```bash
+openclaw models list
+openclaw agent --session-id smoke --message "health check reply with ok"
+```
+
+## 7) Optional tools
+
+```bash
+python3 openclaw_model_monitor.py
+python3 check_openclaw_pi5.py
+```
+

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import re
@@ -31,6 +32,9 @@ PEACH = "#fab387"
 DIM = "#6c7086"
 
 DEFAULT_REFRESH_SECONDS = 30
+REFRESH_WORKERS = 6
+API_TEST_WORKERS = 6
+OPENROUTER_USAGE_TTL_SEC = 90
 COOLDOWN_PATH = Path("~/.openclaw/agents/main/agent/auth-profiles.json").expanduser()
 
 
@@ -41,7 +45,6 @@ class ModelCheckSpec:
     rpd: int | None = None
     tpm: int | None = None
     tpd: int | None = None
-    key_var: str | None = None
     check_url: str | None = None
     check_body: str | None = None
 
@@ -66,21 +69,18 @@ MODEL_INFO: dict[str, ModelCheckSpec] = {
         rpm=10,
         rpd=250,
         tpm=250_000,
-        key_var="GEMINI_API_KEY",
         check_url="https://generativelanguage.googleapis.com/v1beta/models?key={key}",
     ),
     "google/gemini-2.5-flash-lite": ModelCheckSpec(
         provider="Google",
         rpm=15,
         rpd=1_000,
-        key_var="GEMINI_API_KEY",
     ),
     "groq/llama-3.3-70b-versatile": ModelCheckSpec(
         provider="Groq",
         rpm=30,
         rpd=1_000,
         tpm=12_000,
-        key_var="GROQ_API_KEY",
         check_url="https://api.groq.com/openai/v1/chat/completions",
         check_body='{"model":"llama-3.3-70b-versatile","messages":[{"role":"user","content":"hi"}],"max_tokens":1}',
     ),
@@ -88,26 +88,22 @@ MODEL_INFO: dict[str, ModelCheckSpec] = {
         provider="Cerebras",
         rpm=30,
         tpd=1_000_000,
-        key_var="CEREBRAS_API_KEY",
         check_url="https://api.cerebras.ai/v1/chat/completions",
         check_body='{"model":"llama3.1-8b","messages":[{"role":"user","content":"hi"}],"max_tokens":1}',
     ),
     "openrouter/openrouter/free": ModelCheckSpec(
         provider="OpenRouter",
         rpd=50,
-        key_var="OPENROUTER_API_KEY",
         check_url="https://openrouter.ai/api/v1/auth/key",
     ),
     "openrouter/openai/gpt-oss-120b:free": ModelCheckSpec(
         provider="OpenRouter",
         rpd=50,
-        key_var="OPENROUTER_API_KEY",
     ),
     "ollama/qwen2.5:3b": ModelCheckSpec(
         provider="Ollama",
         rpm=-1,
         rpd=-1,
-        key_var=None,
         check_url="http://127.0.0.1:11434/api/tags",
     ),
 }
@@ -116,17 +112,10 @@ MODEL_INFO: dict[str, ModelCheckSpec] = {
 def load_api_keys() -> dict[str, str]:
     """Load API keys from environment first, then ~/.bashrc exports."""
     keys: dict[str, str] = {}
-    key_names = {
-        spec.key_var
-        for spec in MODEL_INFO.values()
-        if spec.key_var is not None
-    }
+    key_name_pattern = re.compile(r"^[A-Z0-9_]+_API_KEY$")
 
-    for key_name in key_names:
-        if not key_name:
-            continue
-        value = os.environ.get(key_name)
-        if value:
+    for key_name, value in os.environ.items():
+        if key_name_pattern.match(key_name) and value:
             keys[key_name] = value
 
     bashrc = Path("~/.bashrc").expanduser()
@@ -145,7 +134,7 @@ def load_api_keys() -> dict[str, str]:
             if not match:
                 continue
             name = match.group(1)
-            if name not in key_names or name in keys:
+            if name in keys:
                 continue
             value = match.group(2) or match.group(3) or match.group(4) or ""
             if value:
@@ -157,6 +146,59 @@ def load_api_keys() -> dict[str, str]:
 
 
 KEYS = load_api_keys()
+PROVIDER_KEY_HINTS: dict[str, tuple[str, ...]] = {
+    "google": ("GOOGLE", "GEMINI"),
+    "groq": ("GROQ",),
+    "cerebras": ("CEREBRAS",),
+    "openrouter": ("OPENROUTER",),
+}
+
+
+def load_provider_key_map() -> dict[str, str]:
+    """
+    Load optional provider-to-env mapping from OPENCLAW_PROVIDER_KEY_MAP.
+    Format: "google:PROVIDER_A_API_KEY,openrouter:PROVIDER_B_API_KEY"
+    """
+    mapping_raw = os.environ.get("OPENCLAW_PROVIDER_KEY_MAP", "").strip()
+    if not mapping_raw:
+        return {}
+    mapping: dict[str, str] = {}
+    for pair in mapping_raw.split(","):
+        item = pair.strip()
+        if not item or ":" not in item:
+            continue
+        provider, env_name = item.split(":", 1)
+        p = provider.strip().lower()
+        e = env_name.strip()
+        if p and e:
+            mapping[p] = e
+    return mapping
+
+
+PROVIDER_KEY_MAP = load_provider_key_map()
+
+
+def refresh_runtime_key_state() -> None:
+    global KEYS, PROVIDER_KEY_MAP
+    KEYS = load_api_keys()
+    PROVIDER_KEY_MAP = load_provider_key_map()
+
+
+def resolve_provider_key(provider_slug: str) -> str | None:
+    provider = provider_slug.lower()
+
+    mapped_name = PROVIDER_KEY_MAP.get(provider)
+    if mapped_name:
+        mapped_value = KEYS.get(mapped_name)
+        if mapped_value:
+            return mapped_value
+
+    hints = PROVIDER_KEY_HINTS.get(provider, (provider.upper(),))
+    for hint in hints:
+        for env_name, env_val in KEYS.items():
+            if hint in env_name:
+                return env_val
+    return None
 
 
 def api_check(
@@ -281,6 +323,8 @@ class App(tk.Tk):
         self._refresh_in_progress = False
         self._auto_after_id: str | None = None
         self._closed = False
+        self._openrouter_usage_cache: dict[str, Any] | None = None
+        self._openrouter_usage_cache_ts = 0.0
 
         self._build_ui()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -472,26 +516,58 @@ class App(tk.Tk):
         threading.Thread(target=self._do_refresh, daemon=True).start()
 
     def _do_refresh(self) -> None:
+        started = time.perf_counter()
         data: dict[str, Any] = {}
 
-        gw = self._run_cmd(["systemctl", "--user", "is-active", "openclaw-gateway.service"])
-        data["gateway"] = gw.stdout or gw.stderr or "unknown"
-
-        ollama_svc = self._run_cmd(["systemctl", "is-active", "ollama.service"])
-        data["ollama_service"] = ollama_svc.stdout or ollama_svc.stderr or "unknown"
-
-        data.update(self._collect_ollama_runtime())
-        data.update(self._collect_browser_status())
-        data.update(self._collect_telegram_status())
-        data.update(self._collect_model_inventory())
+        collectors = [
+            self._collect_gateway_status,
+            self._collect_ollama_service_status,
+            self._collect_ollama_runtime,
+            self._collect_browser_status,
+            self._collect_telegram_status,
+            self._collect_model_inventory,
+        ]
+        with ThreadPoolExecutor(max_workers=REFRESH_WORKERS) as pool:
+            futures = [pool.submit(fn) for fn in collectors]
+            for fut in as_completed(futures):
+                try:
+                    payload = fut.result()
+                    if isinstance(payload, dict):
+                        data.update(payload)
+                except Exception:
+                    # Individual collector failures should not break the dashboard refresh.
+                    continue
 
         data["cooldowns"] = get_cooldowns()
-        or_key = KEYS.get("OPENROUTER_API_KEY")
+        refresh_runtime_key_state()
+        or_key = resolve_provider_key("openrouter")
         if or_key:
-            data["openrouter_usage"] = get_openrouter_usage(or_key)
+            usage = self._get_openrouter_usage_cached(or_key)
+            if usage:
+                data["openrouter_usage"] = usage
+        data["refresh_ms"] = int((time.perf_counter() - started) * 1000)
 
         if not self._closed:
             self.after(0, lambda: self._update_ui(data))
+
+    def _collect_gateway_status(self) -> dict[str, str]:
+        gw = self._run_cmd(["systemctl", "--user", "is-active", "openclaw-gateway.service"])
+        return {"gateway": gw.stdout or gw.stderr or "unknown"}
+
+    def _collect_ollama_service_status(self) -> dict[str, str]:
+        ollama_svc = self._run_cmd(["systemctl", "is-active", "ollama.service"])
+        return {"ollama_service": ollama_svc.stdout or ollama_svc.stderr or "unknown"}
+
+    def _get_openrouter_usage_cached(self, key: str) -> dict[str, Any] | None:
+        now = time.time()
+        if self._openrouter_usage_cache and (now - self._openrouter_usage_cache_ts) < OPENROUTER_USAGE_TTL_SEC:
+            return self._openrouter_usage_cache
+        usage = get_openrouter_usage(key)
+        if usage:
+            self._openrouter_usage_cache = usage
+            self._openrouter_usage_cache_ts = now
+            return usage
+        return self._openrouter_usage_cache
 
     def _collect_ollama_runtime(self) -> dict[str, str]:
         try:
@@ -637,7 +713,8 @@ class App(tk.Tk):
             text=(
                 f"Last refreshed: {time.strftime('%H:%M:%S')}  |  "
                 f"{len(data.get('model_list', []))} models  |  "
-                f"Cooldowns: {active_cooldowns}"
+                f"Cooldowns: {active_cooldowns}  |  "
+                f"Refresh: {data.get('refresh_ms', 0)}ms"
             )
         )
         self.refresh_btn.config(state="normal")
@@ -767,22 +844,35 @@ class App(tk.Tk):
         threading.Thread(target=self._do_test, daemon=True).start()
 
     def _do_test(self) -> None:
+        refresh_runtime_key_state()
         results: dict[str, ApiResult] = {}
-        for model_id, spec in MODEL_INFO.items():
-            if not spec.check_url:
-                continue
 
-            key = KEYS.get(spec.key_var) if spec.key_var else None
+        def run_one(model_id: str, spec: ModelCheckSpec) -> tuple[str, ApiResult] | None:
+            if not spec.check_url:
+                return None
+
+            provider_slug = model_id.split("/")[0]
+            key = resolve_provider_key(provider_slug)
             url = spec.check_url
             if "{key}" in url:
                 if not key:
-                    results[model_id] = ApiResult(ok=False, latency_ms=0, detail="No key configured")
-                    continue
+                    return model_id, ApiResult(ok=False, latency_ms=0, detail="No key configured")
                 url = url.replace("{key}", key)
-                res = api_check(url=url, key=None, post_body=spec.check_body)
+                return model_id, api_check(url=url, key=None, post_body=spec.check_body)
             else:
-                res = api_check(url=url, key=key, post_body=spec.check_body)
-            results[model_id] = res
+                return model_id, api_check(url=url, key=key, post_body=spec.check_body)
+
+        with ThreadPoolExecutor(max_workers=API_TEST_WORKERS) as pool:
+            futures = [pool.submit(run_one, model_id, spec) for model_id, spec in MODEL_INFO.items()]
+            for fut in as_completed(futures):
+                try:
+                    payload = fut.result()
+                except Exception:
+                    continue
+                if not payload:
+                    continue
+                model_id, result = payload
+                results[model_id] = result
 
         provider_best: dict[str, ApiResult] = {}
         for model_id, result in results.items():

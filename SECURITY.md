@@ -6,9 +6,9 @@
 - Use `.env.example` as a template only.
 
 ## Sensitive Local Paths (Do Not Commit)
-- `~/.bashrc`
-- `~/.openclaw/agents/main/agent/auth-profiles.json`
-- `~/.config/systemd/user/openclaw-gateway.service.d/env.conf`
+- shell profile files containing exported secrets
+- OpenClaw runtime auth/token state files
+- user service environment override files
 
 ## Before Pushing
 Run:
@@ -19,3 +19,13 @@ rg -n "(sk-[A-Za-z0-9]|API_KEY\\s*=|Bearer\\s+[A-Za-z0-9_-]{20,})" .
 ```
 
 Then confirm no real key values are present in tracked files.
+
+## Safe Env Workflow
+
+```bash
+cp .env.example .env
+nano .env
+./scripts/configure_env.sh --env-file .env --restart-gateway
+```
+
+This keeps real keys out of git while applying them to runtime services.

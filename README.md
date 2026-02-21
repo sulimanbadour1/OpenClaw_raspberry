@@ -1,54 +1,61 @@
 # open_claw_raspberry
 
-Raspberry Pi-focused OpenClaw helper project with:
-- `openclaw_model_monitor.py`: Tkinter dashboard for model/provider health.
-- `check_openclaw_pi5.py`: Pi 5 diagnostics for GPIO/I2C/servo checks.
-- `pi_open_claw.md`: operational setup notes.
+Production-oriented OpenClaw toolkit for Raspberry Pi 5:
+- automated bootstrap scripts
+- secure env/service configuration
+- health checks and service control
+- local model management
+- dashboard + hardware diagnostics
 
-## Requirements
-- Python 3.9+
-- Raspberry Pi OS (for hardware checks)
-- OpenClaw CLI installed on the Pi
+## Repo Layout
 
-Optional Python packages:
-- `pigpio`
-- `smbus2`
+- `scripts/setup_pi_openclaw.sh`: install/prepare host dependencies and runtime folders
+- `scripts/bootstrap_full.sh`: one-command setup + env apply + restart + health check
+- `scripts/configure_env.sh`: load API keys from `.env` into shell + systemd user override
+- `scripts/stack.sh`: start/stop/restart/status/logs for Ollama + OpenClaw gateway
+- `scripts/healthcheck.sh`: consolidated operational checks
+- `scripts/local_models.sh`: list/pull curated local LLM profiles
+- `scripts/install_workspace_templates.sh`: install sanitized OpenClaw workspace starter files
+- `templates/`: secure examples for env and workspace content
+- `docs/`: full install + operations documentation
+- `openclaw_model_monitor.py`: Tkinter monitor dashboard
+- `check_openclaw_pi5.py`: Pi hardware diagnostic script
 
-Install optional deps:
+## Quick Start (Pi)
 
 ```bash
-python3 -m pip install -r requirements.txt
+git clone <your-repo-url> open_claw_raspberry
+cd open_claw_raspberry
+
+cp .env.example .env
+# edit .env with real values
+
+./scripts/setup_pi_openclaw.sh
+./scripts/configure_env.sh --env-file .env
+./scripts/stack.sh restart
+./scripts/healthcheck.sh
 ```
 
-## Usage
+## Dashboards and Checks
 
-### 1) Launch model monitor
 ```bash
 python3 openclaw_model_monitor.py
-```
-
-### 2) Run Pi 5 diagnostics
-```bash
 python3 check_openclaw_pi5.py
-```
-
-Active servo movement test (optional):
-
-```bash
 python3 check_openclaw_pi5.py --active-servo-test --servo-pin 18
 ```
 
-## Secrets
-- Never commit real API keys.
-- Use environment variables (`GEMINI_API_KEY`, `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `OPENROUTER_API_KEY`).
-- Copy `.env.example` to `.env` for local development if needed.
+## Documentation
 
-## Initialize and push
+- `docs/INSTALL_PI.md`
+- `docs/QUICKSTART.md`
+- `docs/OPERATIONS.md`
+- `docs/CONFIGURATION.md`
+- `docs/LOCAL_LLM_CATALOG.md`
+- `docs/PI_OPENCLAW_GENERAL.md`
+- `SECURITY.md`
 
-```bash
-git init
-git add .
-git commit -m "Initial commit: open_claw_raspberry"
-```
+## Security
 
-Then create a remote named `open_claw_raspberry` and push.
+- Never commit real API keys or tokens.
+- Keep secrets in `.env` and systemd overrides only.
+- Run pre-push checks from `SECURITY.md`.
