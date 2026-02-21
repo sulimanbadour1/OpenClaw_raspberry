@@ -9,9 +9,9 @@ This repo is designed to be a practical entry point for:
 
 ## Start Here
 
-1. Read `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/START_HERE.md`
-2. Follow `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/QUICKSTART.md`
-3. Use `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md` for day-2 operations
+1. Read `docs/START_HERE.md`
+2. Follow `docs/QUICKSTART.md`
+3. Use `docs/OPERATIONS.md` for day-2 operations
 
 ## What This Repo Provides
 
@@ -46,31 +46,31 @@ make tune-show
 
 ## Project Components
 
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/setup_pi_openclaw.sh`: host dependency/bootstrap setup
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/bootstrap_full.sh`: end-to-end setup flow
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/configure_env.sh`: apply local `.env` to shell + service
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/stack.sh`: service control for OpenClaw + Ollama
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/healthcheck.sh`: consolidated status checks
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/benchmark_openclaw.py`: latency and throughput benchmarking
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/scripts/pi_telemetry.sh`: live temp/load/throttle monitoring
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/openclaw_model_monitor.py`: optional GUI dashboard
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/check_openclaw_pi5.py`: hardware diagnostic checks
+- `scripts/setup_pi_openclaw.sh`: host dependency/bootstrap setup
+- `scripts/bootstrap_full.sh`: end-to-end setup flow
+- `scripts/configure_env.sh`: apply local `.env` to shell + service
+- `scripts/stack.sh`: service control for OpenClaw + Ollama
+- `scripts/healthcheck.sh`: consolidated status checks
+- `scripts/benchmark_openclaw.py`: latency and throughput benchmarking
+- `scripts/pi_telemetry.sh`: live temp/load/throttle monitoring
+- `openclaw_model_monitor.py`: optional GUI dashboard
+- `check_openclaw_pi5.py`: hardware diagnostic checks
 
 ## Documentation Map
 
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/START_HERE.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/QUICKSTART.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/INSTALL_PI.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/CONFIGURATION.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/LOCAL_LLM_CATALOG.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/BENCHMARKING.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/PERFORMANCE_TUNING.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/PI_OPENCLAW_GENERAL.md`
-- `/Users/mpmp/Desktop/Projects/open_claw_pi/SECURITY.md`
+- `docs/START_HERE.md`
+- `docs/QUICKSTART.md`
+- `docs/INSTALL_PI.md`
+- `docs/CONFIGURATION.md`
+- `docs/OPERATIONS.md`
+- `docs/LOCAL_LLM_CATALOG.md`
+- `docs/BENCHMARKING.md`
+- `docs/PERFORMANCE_TUNING.md`
+- `docs/PI_OPENCLAW_GENERAL.md`
+- `SECURITY.md`
 
 ## Security
 
 - Never commit real secrets.
 - Keep runtime keys in local `.env` and service overrides.
-- Run checks in `/Users/mpmp/Desktop/Projects/open_claw_pi/SECURITY.md` before pushing.
+- Run checks in `SECURITY.md` before pushing.

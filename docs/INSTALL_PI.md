@@ -75,6 +75,6 @@ python3 scripts/benchmark_openclaw.py --iterations 3
 
 ## After Install
 
-- Runtime configuration: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/CONFIGURATION.md`
-- Daily operations: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md`
-- Performance work: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/BENCHMARKING.md`
+- Runtime configuration: `docs/CONFIGURATION.md`
+- Daily operations: `docs/OPERATIONS.md`
+- Performance work: `docs/BENCHMARKING.md`

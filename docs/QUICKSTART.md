@@ -40,5 +40,5 @@ python3 scripts/benchmark_openclaw.py --iterations 3 --warmup 1
 
 ## Next
 
-- For full details and manual setup: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/INSTALL_PI.md`
-- For operations and maintenance: `/Users/mpmp/Desktop/Projects/open_claw_pi/docs/OPERATIONS.md`
+- For full details and manual setup: `docs/INSTALL_PI.md`
+- For operations and maintenance: `docs/OPERATIONS.md`
