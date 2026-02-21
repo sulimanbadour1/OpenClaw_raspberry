@@ -20,5 +20,4 @@ jobs:
         run: bash -n scripts/*.sh
 
       - name: Python compile check
-        run: python -m py_compile openclaw_model_monitor.py check_openclaw_pi5.py
-
+        run: python -m py_compile openclaw_model_monitor.py check_openclaw_pi5.py scripts/benchmark_openclaw.py

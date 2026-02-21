@@ -18,6 +18,7 @@ env/
 *.log
 *.tmp
 *.bak
+benchmarks/
 
 # Local env/secrets
 .env

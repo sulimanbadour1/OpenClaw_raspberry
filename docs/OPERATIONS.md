@@ -40,6 +40,28 @@ openclaw health
 ./scripts/local_models.sh pull-coder
 ```
 
+## Benchmarking
+
+```bash
+python3 scripts/benchmark_openclaw.py --iterations 5 --warmup 1
+python3 scripts/benchmark_openclaw.py --output-json benchmarks/run_$(date +%F_%H%M%S).json
+```
+
+## Performance Tuning
+
+```bash
+./scripts/optimize_openclaw.sh show
+./scripts/optimize_openclaw.sh apply --restart
+./scripts/optimize_openclaw.sh revert --restart
+```
+
+## Live Pi Telemetry
+
+```bash
+./scripts/pi_telemetry.sh --interval 2
+./scripts/pi_telemetry.sh --once
+```
+
 ## Common Recovery Steps
 
 ```bash
@@ -61,4 +83,3 @@ tar -czf "openclaw_backup_$(date +%F).tgz" \
   ~/.openclaw/workspace \
   ~/.config/systemd/user/openclaw-gateway.service.d
 ```
-

@@ -59,5 +59,7 @@ openclaw agent --session-id smoke --message "health check reply with ok"
 ```bash
 python3 openclaw_model_monitor.py
 python3 check_openclaw_pi5.py
+python3 scripts/benchmark_openclaw.py --iterations 3
+./scripts/optimize_openclaw.sh show
+./scripts/pi_telemetry.sh --once
 ```
-

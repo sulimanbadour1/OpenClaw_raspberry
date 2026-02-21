@@ -35,6 +35,8 @@ DEFAULT_REFRESH_SECONDS = 30
 REFRESH_WORKERS = 6
 API_TEST_WORKERS = 6
 OPENROUTER_USAGE_TTL_SEC = 90
+TEMP_WARN_C = 70.0
+TEMP_CRIT_C = 80.0
 COOLDOWN_PATH = Path("~/.openclaw/agents/main/agent/auth-profiles.json").expanduser()
 
 
@@ -302,6 +304,17 @@ def safe_float(value: Any, default: float = 0.0) -> float:
         return default
 
 
+def parse_temp_c(temp_text: str) -> float | None:
+    """
+    Parse `temp=52.3'C` style output.
+    Returns None if parsing fails.
+    """
+    m = re.search(r"([0-9]+(?:\.[0-9]+)?)", temp_text or "")
+    if not m:
+        return None
+    return safe_float(m.group(1), default=0.0)
+
+
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
@@ -325,6 +338,7 @@ class App(tk.Tk):
         self._closed = False
         self._openrouter_usage_cache: dict[str, Any] | None = None
         self._openrouter_usage_cache_ts = 0.0
+        self._openrouter_usage_cache_key = ""
 
         self._build_ui()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -424,6 +438,9 @@ class App(tk.Tk):
 
         self.telegram_label = tk.Label(left_info, text="Telegram: ...", font=self.small, bg=BG, fg=DIM, anchor="w")
         self.telegram_label.pack(fill="x")
+
+        self.system_label = tk.Label(left_info, text="System: ...", font=self.small, bg=BG, fg=DIM, anchor="w")
+        self.system_label.pack(fill="x")
 
         tk.Frame(self, bg=DIM, height=1).pack(fill="x", padx=16, pady=4)
 
@@ -526,6 +543,7 @@ class App(tk.Tk):
             self._collect_browser_status,
             self._collect_telegram_status,
             self._collect_model_inventory,
+            self._collect_system_metrics,
         ]
         with ThreadPoolExecutor(max_workers=REFRESH_WORKERS) as pool:
             futures = [pool.submit(fn) for fn in collectors]
@@ -560,12 +578,17 @@ class App(tk.Tk):
 
     def _get_openrouter_usage_cached(self, key: str) -> dict[str, Any] | None:
         now = time.time()
-        if self._openrouter_usage_cache and (now - self._openrouter_usage_cache_ts) < OPENROUTER_USAGE_TTL_SEC:
+        if (
+            self._openrouter_usage_cache
+            and self._openrouter_usage_cache_key == key
+            and (now - self._openrouter_usage_cache_ts) < OPENROUTER_USAGE_TTL_SEC
+        ):
             return self._openrouter_usage_cache
         usage = get_openrouter_usage(key)
         if usage:
             self._openrouter_usage_cache = usage
             self._openrouter_usage_cache_ts = now
+            self._openrouter_usage_cache_key = key
             return usage
         return self._openrouter_usage_cache
 
@@ -608,6 +631,55 @@ class App(tk.Tk):
         found = "telegram" in lower
         ok = found and ("running" in lower or "connected" in lower or "active" in lower)
         return {"telegram": first_line, "telegram_ok": ok}
+
+    def _collect_system_metrics(self) -> dict[str, Any]:
+        temp_text = "unknown"
+        temp_c: float | None = None
+        throttled = "unknown"
+
+        vcg_temp = self._run_cmd(["vcgencmd", "measure_temp"], timeout=5)
+        if vcg_temp.code == 0 and vcg_temp.stdout:
+            temp_text = vcg_temp.stdout
+            temp_c = parse_temp_c(temp_text)
+        else:
+            thermal = Path("/sys/class/thermal/thermal_zone0/temp")
+            if thermal.exists():
+                try:
+                    temp_c = int(thermal.read_text(encoding="utf-8").strip()) / 1000.0
+                    temp_text = f"temp={temp_c:.1f}'C"
+                except Exception:
+                    temp_text = "unknown"
+
+        vcg_throttled = self._run_cmd(["vcgencmd", "get_throttled"], timeout=5)
+        if vcg_throttled.code == 0 and vcg_throttled.stdout:
+            throttled = vcg_throttled.stdout
+
+        try:
+            load1, load5, load15 = os.getloadavg()
+            load_txt = f"{load1:.2f},{load5:.2f},{load15:.2f}"
+        except Exception:
+            load_txt = "unknown"
+
+        mem_avail_mb: float | None = None
+        mem_total_mb: float | None = None
+        try:
+            with Path("/proc/meminfo").open(encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("MemTotal:"):
+                        mem_total_mb = int(line.split()[1]) / 1024.0
+                    elif line.startswith("MemAvailable:"):
+                        mem_avail_mb = int(line.split()[1]) / 1024.0
+        except Exception:
+            pass
+
+        return {
+            "temp_text": temp_text,
+            "temp_c": temp_c,
+            "throttled": throttled,
+            "loadavg_text": load_txt,
+            "mem_avail_mb": mem_avail_mb,
+            "mem_total_mb": mem_total_mb,
+        }
 
     def _collect_model_inventory(self) -> dict[str, Any]:
         models = self._run_cmd(["openclaw", "models", "list"], timeout=15)
@@ -687,6 +759,27 @@ class App(tk.Tk):
         self.telegram_label.config(
             text=f"Telegram: {data.get('telegram', 'unknown')}",
             fg=GREEN if data.get("telegram_ok") else RED,
+        )
+        temp_text = data.get("temp_text", "unknown")
+        load_txt = data.get("loadavg_text", "unknown")
+        mem_avail_mb = data.get("mem_avail_mb")
+        mem_total_mb = data.get("mem_total_mb")
+        throttled = data.get("throttled", "unknown")
+        temp_c = data.get("temp_c")
+        temp_color = DIM
+        if isinstance(temp_c, (float, int)):
+            if temp_c >= TEMP_CRIT_C:
+                temp_color = RED
+            elif temp_c >= TEMP_WARN_C:
+                temp_color = YELLOW
+            else:
+                temp_color = GREEN
+        mem_text = ""
+        if isinstance(mem_avail_mb, (float, int)) and isinstance(mem_total_mb, (float, int)):
+            mem_text = f" | MemAvail: {mem_avail_mb:.0f}/{mem_total_mb:.0f}MB"
+        self.system_label.config(
+            text=f"System: {temp_text} | Load: {load_txt}{mem_text} | {throttled}",
+            fg=temp_color,
         )
         self.active_label.config(text=f"Active Model: {data.get('active_model', '?')}")
 
